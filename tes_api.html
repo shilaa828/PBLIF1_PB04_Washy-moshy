@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tes API Washy Moshy</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 30px auto; padding: 0 16px; }
+    .preset button { margin: 3px 3px 3px 0; padding: 7px 10px; cursor: pointer; }
+    label { display: block; margin-top: 10px; font-weight: 600; }
+    input, select, textarea { width: 100%; padding: 8px; box-sizing: border-box; font: 14px monospace; }
+    textarea { height: 110px; }
+    button.kirim { margin-top: 10px; padding: 10px 18px; font-size: 16px; cursor: pointer; }
+    pre { background: #f3f3f3; padding: 12px; border-radius: 6px; white-space: pre-wrap; min-height: 100px; }
+    .baris { display: flex; gap: 10px; } .baris > div { flex: 1; } .baris > div:first-child { flex: 0 0 120px; }
+  </style>
+</head>
+<body>
+  <h2>Tes API Washy Moshy</h2>
+  <p>Klik salah satu contoh di bawah, lalu klik <b>Kirim</b>. Login dulu sebelum mencoba yang lain.</p>
+
+  <div class="preset" id="preset"></div>
+
+  <div class="baris">
+    <div><label>Metode</label>
+      <select id="metode"><option>GET</option><option>POST</option><option>PUT</option><option>DELETE</option></select></div>
+    <div><label>Alamat (setelah folder api/)</label><input id="alamat"></div>
+  </div>
+  <label>Body (JSON, kosongkan untuk GET)</label>
+  <textarea id="body"></textarea>
+  <button class="kirim" id="kirim">Kirim</button>
+
+  <h3>Hasil</h3>
+  <pre id="hasil">Hasil akan muncul di sini.</pre>
+
+<script>
+  // Alamat dihitung otomatis dari lokasi file ini. Taruh file ini sejajar dengan folder "api".
+  const BASE = location.pathname.replace(/[^/]*$/, '') + 'api/';
+
+  const contoh = [
+    ['Login admin',        'POST',   'login.php',               {username:'admin', password:'admin123'}],
+    ['Cek sesi',           'GET',    'me.php',                  null],
+    ['Daftar layanan',     'GET',    'layanan.php',             null],
+    ['Tambah layanan',     'POST',   'layanan.php',             {nama_layanan:'Cuci Express', deskripsi:'Selesai 1 hari', harga_per_kg:10000, estimasi_hari:1}],
+    ['Ubah layanan',       'PUT',    'layanan.php',             {id_layanan:1, nama_layanan:'Cuci Kering', deskripsi:'Cuci bersih dan dikeringkan.', harga_per_kg:6500, estimasi_hari:2, aktif:1}],
+    ['Hapus layanan',      'DELETE', 'layanan.php',             {id_layanan:5}],
+    ['Daftar pelanggan',   'GET',    'pelanggan.php',           null],
+    ['Cari pelanggan',     'GET',    'pelanggan.php?q=siti',    null],
+    ['Tambah pelanggan',   'POST',   'pelanggan.php',           {nama:'Pelanggan Baru', telepon:'0812-9999-0000', alamat:'Batam Center'}],
+    ['Ubah pelanggan',     'PUT',    'pelanggan.php',           {id_pelanggan:1, nama:'Rina Wulandari', telepon:'0812-3456-7801', alamat:'Batam Kota'}],
+    ['Hapus pelanggan',    'DELETE', 'pelanggan.php',           {id_pelanggan:1}],
+    ['Logout',             'POST',   'logout.php',              null]
+  ];
+
+  const $ = id => document.getElementById(id);
+  contoh.forEach(([label, metode, alamat, body]) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = () => {
+      $('metode').value = metode;
+      $('alamat').value = alamat;
+      $('body').value = body ? JSON.stringify(body, null, 2) : '';
+    };
+    $('preset').appendChild(b);
+  });
+
+  $('kirim').onclick = async () => {
+    const metode = $('metode').value, teksBody = $('body').value.trim();
+    try {
+      const res = await fetch(BASE + $('alamat').value.trim(), {
+        method: metode,
+        credentials: 'same-origin',
+        headers: {'Content-Type': 'application/json'},
+        body: (metode !== 'GET' && teksBody) ? teksBody : undefined
+      });
+      const teks = await res.text();
+      let tampil; try { tampil = JSON.stringify(JSON.parse(teks), null, 2); } catch { tampil = teks; }
+      $('hasil').textContent = 'HTTP ' + res.status + '\n' + tampil;
+    } catch (e) {
+      $('hasil').textContent = 'Gagal menghubungi server: ' + e.message;
+    }
+  };
+</script>
+</body>
+</html>

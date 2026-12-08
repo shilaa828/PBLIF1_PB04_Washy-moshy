@@ -11,7 +11,7 @@
 <body>
 
 <!-- LANDING PAGE -->
-<section id="landing">
+<section id="landing" hidden>
   <header class="nav"><div class="wrap">
     <a class="brand" href="#">
       <img src="logo_washy_moshy.png" alt="Washy Moshy" class="lg">
@@ -72,10 +72,11 @@
     <form class="lf" id="lform" novalidate>
       <h1>Selamat datang</h1>
       <p class="mu">Masuk untuk mengelola laundry Anda.</p>
-      <label>Username / Email<input id="lu" autocomplete="username" placeholder="Masukkan Username"></label>
+      <label>Username / Email<input id="lu" autocomplete="username" placeholder="owner atau admin"></label>
       <label>Password<div class="pw"><input id="lp" type="password" autocomplete="current-password" placeholder="Masukkan password"><button type="button" id="lt">Lihat</button></div></label>
       <div class="er" id="le"></div>
       <button class="btn pri full" id="lb">Masuk</button>
+      <div class="hint"><b>Akun demo:</b><br>Owner: owner / owner123 (semua menu)<br>Admin: admin / admin123 (tanpa menu Laporan)</div>
       <a class="mu" href="#">&larr; Kembali ke beranda</a>
     </form>
   </div>
